@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Convert — Unit Converter</title>
+    <meta
+      name="description"
+      content="A precise, fast unit converter for temperature, length, weight, volume, and area."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --bg: #0b1120;
+        --bg-card: #131b2e;
+        --bg-input: #1a2340;
+        --border: #1e2d4a;
+        --text: #e2e8f0;
+        --text-muted: #64748b;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.12);
+        --success: #34d399;
+
+        --space-2xs: clamp(4px, 0.5vw, 6px);
+        --space-xs: clamp(8px, 1vw, 12px);
+        --space-sm: clamp(12px, 1.5vw, 16px);
+        --space-md: clamp(16px, 2vw, 24px);
+        --space-lg: clamp(24px, 3vw, 36px);
+        --space-xl: clamp(32px, 4vw, 48px);
+        --space-2xl: clamp(48px, 6vw, 72px);
+
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --radius-full: 9999px;
+      }
+
+      html {
+        font-size: 16px;
+      }
+
+      body {
+        font-family: "Sora", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .app {
+        width: 100%;
+        max-width: 1200px;
+        padding: var(--space-md) clamp(16px, 5vw, 60px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100dvh;
+      }
+
+      /* ---- Header ---- */
+      header {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--space-sm) 0;
+        margin-bottom: var(--space-lg);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: var(--space-xs);
+        font-weight: 700;
+        font-size: clamp(18px, 2.5vw, 22px);
+        letter-spacing: -0.5px;
+      }
+
+      .logo-icon {
+        width: 28px;
+        height: 28px;
+        background: var(--accent);
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--bg);
+        flex-shrink: 0;
+      }
+
+      /* ---- Category Tabs ---- */
+      .category-tabs {
+        display: flex;
+        gap: var(--space-2xs);
+        background: var(--bg-card);
+        padding: 4px;
+        border-radius: var(--radius-full);
+        margin-bottom: var(--space-xl);
+        flex-wrap: wrap;
+        justify-content: center;
+        border: 1px solid var(--border);
+        width: 100%;
+        max-width: 640px;
+      }
+
+      .cat-tab {
+        border: none;
+        background: transparent;
+        font-family: "Sora", sans-serif;
+        font-weight: 500;
+        font-size: clamp(12px, 1.4vw, 14px);
+        padding: var(--space-xs) var(--space-sm);
+        border-radius: var(--radius-full);
+        cursor: pointer;
+        color: var(--text-muted);
+        transition: all 0.25s ease;
+        white-space: nowrap;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 1;
+        justify-content: center;
+      }
+
+      .cat-tab.active {
+        background: var(--accent);
+        color: var(--bg);
+        box-shadow: 0 2px 12px rgba(56, 189, 248, 0.25);
+      }
+
+      .cat-tab:not(.active):hover {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      /* ---- Converter Card ---- */
+      .converter-card {
+        width: 100%;
+        max-width: 540px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-lg);
+        margin-bottom: var(--space-lg);
+      }
+
+      .input-group {
+        margin-bottom: var(--space-md);
+      }
+
+      .input-label {
+        display: block;
+        font-size: clamp(11px, 1.2vw, 12px);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--text-muted);
+        margin-bottom: var(--space-xs);
+      }
+
+      .input-row {
+        display: flex;
+        gap: var(--space-xs);
+      }
+
+      .value-input {
+        flex: 1;
+        height: 52px;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 0 var(--space-md);
+        font-family: "Space Mono", monospace;
+        font-size: clamp(16px, 2vw, 20px);
+        font-weight: 700;
+        color: var(--text);
+        outline: none;
+        transition: border-color 0.2s;
+        min-width: 0;
+      }
+
+      .value-input:focus {
+        border-color: var(--accent);
+      }
+
+      .unit-select {
+        width: clamp(100px, 20vw, 140px);
+        height: 52px;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 0 var(--space-sm);
+        font-family: "Sora", sans-serif;
+        font-size: clamp(13px, 1.4vw, 14px);
+        font-weight: 500;
+        color: var(--text);
+        cursor: pointer;
+        outline: none;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        padding-right: 32px;
+        transition: border-color 0.2s;
+      }
+
+      .unit-select:focus {
+        border-color: var(--accent);
+      }
+
+      /* Swap button */
+      .swap-row {
+        display: flex;
+        justify-content: center;
+        padding: var(--space-xs) 0;
+      }
+
+      .swap-btn {
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--border);
+        background: var(--bg-input);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--text-muted);
+        transition: all 0.25s;
+      }
+
+      .swap-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        transform: rotate(180deg);
+      }
+
+      /* Result */
+      .result-display {
+        flex: 1;
+        height: 52px;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 0 var(--space-md);
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        transition: border-color 0.2s;
+        min-width: 0;
+      }
+
+      .result-display:hover {
+        border-color: var(--accent);
+      }
+
+      .result-value {
+        font-family: "Space Mono", monospace;
+        font-size: clamp(16px, 2vw, 20px);
+        font-weight: 700;
+        color: var(--accent);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .copy-btn {
+        width: 40px;
+        height: 40px;
+        border: none;
+        background: transparent;
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--text-muted);
+        transition: all 0.2s;
+        flex-shrink: 0;
+      }
+
+      .copy-btn:hover {
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .copy-btn.copied {
+        color: var(--success);
+      }
+
+      /* ---- All Conversions Grid ---- */
+      .all-conversions {
+        width: 100%;
+        max-width: 540px;
+        margin-bottom: var(--space-2xl);
+      }
+
+      .all-title {
+        font-size: clamp(14px, 1.6vw, 16px);
+        font-weight: 600;
+        margin-bottom: var(--space-md);
+        color: var(--text-muted);
+        letter-spacing: -0.3px;
+      }
+
+      .conv-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+        gap: var(--space-xs);
+      }
+
+      .conv-item {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: var(--space-sm) var(--space-md);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-xs);
+        cursor: pointer;
+        transition:
+          border-color 0.2s,
+          transform 0.15s;
+      }
+
+      .conv-item:hover {
+        border-color: var(--accent);
+        transform: translateY(-1px);
+      }
+
+      .conv-item-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .conv-item-name {
+        font-size: clamp(11px, 1.2vw, 12px);
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 500;
+        margin-bottom: 2px;
+      }
+
+      .conv-item-value {
+        font-family: "Space Mono", monospace;
+        font-size: clamp(14px, 1.6vw, 16px);
+        font-weight: 700;
+        color: var(--text);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .conv-item-abbr {
+        font-size: clamp(12px, 1.3vw, 13px);
+        color: var(--text-muted);
+        font-weight: 500;
+        flex-shrink: 0;
+      }
+
+      /* Toast */
+      .toast {
+        position: fixed;
+        bottom: var(--space-lg);
+        left: 50%;
+        transform: translateX(-50%) translateY(80px);
+        background: var(--accent);
+        color: var(--bg);
+        font-family: "Sora", sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        padding: var(--space-xs) var(--space-md);
+        border-radius: var(--radius-full);
+        opacity: 0;
+        transition: all 0.3s ease;
+        z-index: 50;
+        pointer-events: none;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      /* Footer */
+      footer {
+        margin-top: auto;
+        padding: var(--space-lg) 0 var(--space-md);
+        text-align: center;
+        font-size: 12px;
+        color: var(--text-muted);
+        opacity: 0.4;
+        letter-spacing: 0.5px;
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .converter-card {
+        animation: fadeIn 0.4s ease;
+      }
+      .all-conversions {
+        animation: fadeIn 0.5s ease 0.1s both;
+      }
+
+      /* Responsive */
+      @media (max-width: 480px) {
+        .cat-tab {
+          padding: var(--space-xs) var(--space-2xs);
+          font-size: 12px;
+          gap: 4px;
+        }
+        .cat-tab .tab-label {
+          display: none;
+        }
+        .cat-tab .tab-icon {
+          display: block;
+        }
+        .input-row {
+          flex-direction: column;
+        }
+        .value-input,
+        .unit-select {
+          width: 100%;
+        }
+        .converter-card {
+          padding: var(--space-md);
+        }
+      }
+
+      @media (min-width: 481px) {
+        .cat-tab .tab-icon {
+          display: none;
+        }
+      }
+
+      @media (min-width: 768px) {
+        .conv-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header>
+        <div class="logo">
+          <div class="logo-icon">
+            <i
+              data-lucide="arrow-left-right"
+              style="width: 16px; height: 16px"
+            ></i>
+          </div>
+          Convert
+        </div>
+      </header>
+
+      <!-- Category Tabs -->
+      <div class="category-tabs" id="categoryTabs">
+        <button class="cat-tab active" data-cat="temperature">
+          <i
+            data-lucide="thermometer"
+            style="width: 16px; height: 16px"
+            class="tab-icon"
+          ></i>
+          <span class="tab-label">Temperature</span>
+        </button>
+        <button class="cat-tab" data-cat="length">
+          <i
+            data-lucide="ruler"
+            style="width: 16px; height: 16px"
+            class="tab-icon"
+          ></i>
+          <span class="tab-label">Length</span>
+        </button>
+        <button class="cat-tab" data-cat="weight">
+          <i
+            data-lucide="weight"
+            style="width: 16px; height: 16px"
+            class="tab-icon"
+          ></i>
+          <span class="tab-label">Weight</span>
+        </button>
+        <button class="cat-tab" data-cat="volume">
+          <i
+            data-lucide="cup-soda"
+            style="width: 16px; height: 16px"
+            class="tab-icon"
+          ></i>
+          <span class="tab-label">Volume</span>
+        </button>
+        <button class="cat-tab" data-cat="area">
+          <i
+            data-lucide="square"
+            style="width: 16px; height: 16px"
+            class="tab-icon"
+          ></i>
+          <span class="tab-label">Area</span>
+        </button>
+      </div>
+
+      <!-- Converter Card -->
+      <div class="converter-card" id="converterCard">
+        <div class="input-group">
+          <label class="input-label">From</label>
+          <div class="input-row">
+            <input
+              type="number"
+              class="value-input"
+              id="fromValue"
+              value="1"
+              step="any"
+              inputmode="decimal"
+            />
+            <select class="unit-select" id="fromUnit"></select>
+          </div>
+        </div>
+
+        <div class="swap-row">
+          <button class="swap-btn" id="swapBtn" aria-label="Swap units">
+            <i
+              data-lucide="arrow-up-down"
+              style="width: 18px; height: 18px"
+            ></i>
+          </button>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">To</label>
+          <div class="input-row">
+            <div class="result-display" id="resultDisplay">
+              <span class="result-value" id="resultValue">—</span>
+            </div>
+            <select class="unit-select" id="toUnit"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- All Conversions -->
+      <div class="all-conversions">
+        <div class="all-title">All Conversions</div>
+        <div class="conv-grid" id="convGrid"></div>
+      </div>
+
+      <footer>Precision at your fingertips.</footer>
+    </div>
+
+    <div class="toast" id="toast">Copied!</div>
+
+    <script>
+      (() => {
+        // ---- Unit Data ----
+        const UNITS = {
+          temperature: {
+            name: "Temperature",
+            units: [
+              { key: "celsius", name: "Celsius", abbr: "°C" },
+              { key: "fahrenheit", name: "Fahrenheit", abbr: "°F" },
+              { key: "kelvin", name: "Kelvin", abbr: "K" },
+            ],
+          },
+          length: {
+            name: "Length",
+            units: [
+              { key: "meter", name: "Meter", abbr: "m" },
+              { key: "kilometer", name: "Kilometer", abbr: "km" },
+              { key: "centimeter", name: "Centimeter", abbr: "cm" },
+              { key: "millimeter", name: "Millimeter", abbr: "mm" },
+              { key: "mile", name: "Mile", abbr: "mi" },
+              { key: "yard", name: "Yard", abbr: "yd" },
+              { key: "foot", name: "Foot", abbr: "ft" },
+              { key: "inch", name: "Inch", abbr: "in" },
+            ],
+          },
+          weight: {
+            name: "Weight",
+            units: [
+              { key: "kilogram", name: "Kilogram", abbr: "kg" },
+              { key: "gram", name: "Gram", abbr: "g" },
+              { key: "milligram", name: "Milligram", abbr: "mg" },
+              { key: "pound", name: "Pound", abbr: "lb" },
+              { key: "ounce", name: "Ounce", abbr: "oz" },
+              { key: "ton", name: "Metric Ton", abbr: "t" },
+            ],
+          },
+          volume: {
+            name: "Volume",
+            units: [
+              { key: "liter", name: "Liter", abbr: "L" },
+              { key: "milliliter", name: "Milliliter", abbr: "mL" },
+              { key: "gallon_us", name: "Gallon (US)", abbr: "gal" },
+              { key: "quart", name: "Quart", abbr: "qt" },
+              { key: "cup", name: "Cup", abbr: "cup" },
+              { key: "fluid_oz", name: "Fluid Oz", abbr: "fl oz" },
+              { key: "tablespoon", name: "Tablespoon", abbr: "tbsp" },
+              { key: "teaspoon", name: "Teaspoon", abbr: "tsp" },
+            ],
+          },
+          area: {
+            name: "Area",
+            units: [
+              { key: "sq_meter", name: "Sq Meter", abbr: "m²" },
+              { key: "sq_kilometer", name: "Sq Kilometer", abbr: "km²" },
+              { key: "sq_foot", name: "Sq Foot", abbr: "ft²" },
+              { key: "sq_yard", name: "Sq Yard", abbr: "yd²" },
+              { key: "acre", name: "Acre", abbr: "ac" },
+              { key: "hectare", name: "Hectare", abbr: "ha" },
+              { key: "sq_mile", name: "Sq Mile", abbr: "mi²" },
+            ],
+          },
+        };
+
+        // Conversion to base unit (meter, kg, liter, sq_meter)
+        const TO_BASE = {
+          // Length → meter
+          meter: 1,
+          kilometer: 1000,
+          centimeter: 0.01,
+          millimeter: 0.001,
+          mile: 1609.344,
+          yard: 0.9144,
+          foot: 0.3048,
+          inch: 0.0254,
+          // Weight → kilogram
+          kilogram: 1,
+          gram: 0.001,
+          milligram: 0.000001,
+          pound: 0.453592,
+          ounce: 0.0283495,
+          ton: 1000,
+          // Volume → liter
+          liter: 1,
+          milliliter: 0.001,
+          gallon_us: 3.78541,
+          quart: 0.946353,
+          cup: 0.236588,
+          fluid_oz: 0.0295735,
+          tablespoon: 0.0147868,
+          teaspoon: 0.00492892,
+          // Area → sq_meter
+          sq_meter: 1,
+          sq_kilometer: 1000000,
+          sq_foot: 0.092903,
+          sq_yard: 0.836127,
+          acre: 4046.86,
+          hectare: 10000,
+          sq_mile: 2589988,
+        };
+
+        // Temperature needs special handling
+        function convertTemp(value, from, to) {
+          if (from === to) return value;
+          let celsius;
+          if (from === "celsius") celsius = value;
+          else if (from === "fahrenheit") celsius = ((value - 32) * 5) / 9;
+          else celsius = value - 273.15;
+
+          if (to === "celsius") return celsius;
+          if (to === "fahrenheit") return (celsius * 9) / 5 + 32;
+          return celsius + 273.15;
+        }
+
+        function convert(value, from, to, category) {
+          if (category === "temperature") return convertTemp(value, from, to);
+          const base = value * TO_BASE[from];
+          return base / TO_BASE[to];
+        }
+
+        function formatNumber(n) {
+          if (n === 0) return "0";
+          const abs = Math.abs(n);
+          if (abs >= 1e9) return n.toExponential(4);
+          if (abs >= 1000)
+            return n.toLocaleString("en-US", { maximumFractionDigits: 4 });
+          if (abs >= 1)
+            return n.toLocaleString("en-US", { maximumFractionDigits: 6 });
+          if (abs >= 0.001)
+            return n.toLocaleString("en-US", { maximumFractionDigits: 8 });
+          return n.toExponential(4);
+        }
+
+        // ---- State ----
+        let currentCat = "temperature";
+
+        // ---- DOM ----
+        const $fromValue = document.getElementById("fromValue");
+        const $fromUnit = document.getElementById("fromUnit");
+        const $toUnit = document.getElementById("toUnit");
+        const $resultValue = document.getElementById("resultValue");
+        const $convGrid = document.getElementById("convGrid");
+        const $toast = document.getElementById("toast");
+
+        // ---- Functions ----
+        function populateUnits() {
+          const units = UNITS[currentCat].units;
+          $fromUnit.innerHTML = units
+            .map(
+              (u, i) =>
+                `<option value="${u.key}"${i === 0 ? " selected" : ""}>${u.abbr}</option>`,
+            )
+            .join("");
+          $toUnit.innerHTML = units
+            .map(
+              (u, i) =>
+                `<option value="${u.key}"${i === 1 ? " selected" : ""}>${u.abbr}</option>`,
+            )
+            .join("");
+        }
+
+        function doConvert() {
+          const val = parseFloat($fromValue.value);
+          if (isNaN(val)) {
+            $resultValue.textContent = "—";
+            renderGrid(NaN);
+            return;
+          }
+
+          const from = $fromUnit.value;
+          const to = $toUnit.value;
+          const result = convert(val, from, to, currentCat);
+
+          $resultValue.textContent = formatNumber(result);
+
+          renderGrid(val);
+        }
+
+        function renderGrid(val) {
+          const units = UNITS[currentCat].units;
+          const from = $fromUnit.value;
+
+          if (isNaN(val)) {
+            $convGrid.innerHTML = units
+              .filter((u) => u.key !== from)
+              .map(
+                (u) => `
+        <div class="conv-item">
+          <div class="conv-item-info">
+            <div class="conv-item-name">${u.name}</div>
+            <div class="conv-item-value">—</div>
+          </div>
+          <div class="conv-item-abbr">${u.abbr}</div>
+        </div>`,
+              )
+              .join("");
+            return;
+          }
+
+          $convGrid.innerHTML = units
+            .filter((u) => u.key !== from)
+            .map((u) => {
+              const result = convert(val, from, u.key, currentCat);
+              return `
+        <div class="conv-item" data-value="${formatNumber(result)} ${u.abbr}" onclick="window._copyValue(this)">
+          <div class="conv-item-info">
+            <div class="conv-item-name">${u.name}</div>
+            <div class="conv-item-value">${formatNumber(result)}</div>
+          </div>
+          <div class="conv-item-abbr">${u.abbr}</div>
+        </div>`;
+            })
+            .join("");
+        }
+
+        function setCategory(cat) {
+          currentCat = cat;
+          document.querySelectorAll(".cat-tab").forEach((t) => {
+            t.classList.toggle("active", t.dataset.cat === cat);
+          });
+          populateUnits();
+          doConvert();
+
+          // Re-animate card
+          const card = document.getElementById("converterCard");
+          card.style.animation = "none";
+          card.offsetHeight;
+          card.style.animation = "fadeIn 0.3s ease";
+        }
+
+        function showToast(msg) {
+          $toast.textContent = msg;
+          $toast.classList.add("show");
+          setTimeout(() => $toast.classList.remove("show"), 1500);
+        }
+
+        // Global copy handler for grid items
+        window._copyValue = function (el) {
+          const val = el.dataset.value;
+          navigator.clipboard
+            .writeText(val)
+            .then(() => showToast("Copied: " + val));
+        };
+
+        // ---- Events ----
+        document
+          .getElementById("categoryTabs")
+          .addEventListener("click", (e) => {
+            const tab = e.target.closest(".cat-tab");
+            if (!tab) return;
+            setCategory(tab.dataset.cat);
+          });
+
+        $fromValue.addEventListener("input", doConvert);
+        $fromUnit.addEventListener("change", doConvert);
+        $toUnit.addEventListener("change", doConvert);
+
+        document.getElementById("swapBtn").addEventListener("click", () => {
+          const fromVal = $fromUnit.value;
+          const toVal = $toUnit.value;
+          $fromUnit.value = toVal;
+          $toUnit.value = fromVal;
+          doConvert();
+        });
+
+        // Copy main result
+        document
+          .getElementById("resultDisplay")
+          .addEventListener("click", () => {
+            const val = $resultValue.textContent;
+            const toUnitObj = UNITS[currentCat].units.find(
+              (u) => u.key === $toUnit.value,
+            );
+            const unit = toUnitObj ? toUnitObj.abbr : "";
+            if (val === "—") return;
+            navigator.clipboard
+              .writeText(`${val} ${unit}`)
+              .then(() => showToast("Copied: " + val + " " + unit));
+          });
+
+        // Keyboard: Enter to focus result
+        $fromValue.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            doConvert();
+          }
+        });
+
+        // ---- Init ----
+        populateUnits();
+        doConvert();
+        lucide.createIcons();
+      })();
+    </script>
+  </body>
+</html>
